@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Publications — Mohammed Fasil, Ph.D.</title>
+<meta name="description" content="Peer-reviewed journal articles, conference papers and patents by Mohammed Fasil.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="brand">Mohammed Fasil<span class="deg">PH.D.</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="publications.html" class="active">Publications</a>
+      <a href="projects.html">Projects</a>
+      <a href="contact.html">Contact</a>
+      <button class="theme-toggle" aria-label="Toggle theme">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<header class="page-header" data-screen-label="02 Publications">
+  <div class="shell">
+    <span class="eyebrow">Catalogue · 2019 – 2026</span>
+    <h1>Publications</h1>
+    <p>A peer-reviewed body of work spanning journal articles, international conferences, book chapters and patents — focused on FRP composites, UHPC, seismic fragility, and structural health monitoring.</p>
+  </div>
+</header>
+
+<main class="shell">
+
+  <section style="border-top: 0; padding-top: 56px;">
+
+    <!-- ====== FILTER BAR ====== -->
+    <div class="filter-bar">
+      <input type="text" class="search-input" id="search" placeholder="Search by title, author, venue, or year…">
+      <div class="filter-chips" id="type-chips">
+        <button class="chip active" data-type="all">All</button>
+        <button class="chip" data-type="journal">Journal</button>
+        <button class="chip" data-type="conference">Conference</button>
+        <button class="chip" data-type="patent">Patent</button>
+      </div>
+      <div class="result-count" id="count">— results</div>
+    </div>
+
+    <!-- ====== PUBLICATIONS LIST ====== -->
+    <div class="pub-list" id="pub-list"></div>
+
+    <div id="empty-state" style="display:none; padding:80px 0; text-align:center; color: var(--fg-muted); font-family: var(--font-display); font-style: italic; font-size: 22px;">
+      No publications match your filters.
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="shell footer-inner">
+    <div class="brand-block">
+      <a href="index.html" class="brand">Mohammed Fasil<span class="deg">PH.D.</span></a>
+      <p>Postdoctoral Research Fellow at the Interdisciplinary Research Center for Construction and Building Materials, King Fahd University of Petroleum &amp; Minerals.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Navigate</h5>
+      <a href="index.html">Home</a>
+      <a href="publications.html">Publications</a>
+      <a href="projects.html">Projects</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h5>Elsewhere</h5>
+      <a href="#" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="#" target="_blank" rel="noopener">Google Scholar ↗</a>
+      
+    </div>
+  </div>
+  <div class="shell footer-bottom">
+    <span>© 2026 Mohammed Fasil</span>
+    <span>Last updated · May 2026</span>
+  </div>
+</footer>
+
+<script src="data/publications.js"></script>
+<script src="script.js"></script>
+<script>
+(function () {
+  const pubs = window.PUBLICATIONS.slice().sort((a, b) => b.year - a.year);
+  let activeType = 'all';
+  let query = '';
+
+  function authorString(authors) {
+    return authors.map(a => a === 'me' ? 'Mohammed Fasil' : a).join(' ');
+  }
+
+  function matches(p) {
+    if (activeType !== 'all' && p.type !== activeType) return false;
+    if (!query) return true;
+    const q = query.toLowerCase();
+    return (
+      p.title.toLowerCase().includes(q) ||
+      String(p.year).includes(q) ||
+      p.venue.toLowerCase().includes(q) ||
+      authorString(p.authors).toLowerCase().includes(q)
+    );
+  }
+
+  function render() {
+    const filtered = pubs.filter(matches);
+    const list = document.getElementById('pub-list');
+    const empty = document.getElementById('empty-state');
+    document.getElementById('count').textContent = `${filtered.length} result${filtered.length === 1 ? '' : 's'}`;
+    if (filtered.length === 0) {
+      list.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    list.innerHTML = filtered.map((p, i) => {
+      const num = String(i + 1).padStart(2, '0');
+      const doiLabel = p.doi ? `DOI · ${p.doi.split('/')[0]}` : (p.docId || '—');
+      const doiHref = p.doi ? `https://doi.org/${p.doi}` : '#';
+      return `
+        <article class="pub-card" data-type="${p.type}">
+          <div class="pub-num">N° ${num}<br><span>${p.year}</span></div>
+          <div class="pub-body">
+            <h4>${p.title}</h4>
+            <div class="pub-authors">${window.renderAuthors(p.authors)}</div>
+            <div class="pub-venue">${p.venue}</div>
+            <div class="pub-abstract">${p.abstract}</div>
+            <div class="pub-tags">
+              <span class="tag ${p.type}">${p.type}</span>
+            </div>
+          </div>
+          <div class="pub-meta">
+            ${p.doi
+              ? `<a class="doi-badge" href="${doiHref}" target="_blank" rel="noopener">${doiLabel}</a>`
+              : `<span class="doi-badge">${doiLabel}</span>`}
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  // Wire up
+  document.getElementById('type-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    document.querySelectorAll('#type-chips .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    activeType = btn.dataset.type;
+    render();
+  });
+
+  document.getElementById('search').addEventListener('input', (e) => {
+    query = e.target.value.trim();
+    render();
+  });
+
+  // Override pub layout for the index page (numbered list)
+  const styleOverride = document.createElement('style');
+  styleOverride.textContent = `
+    .pub-card { grid-template-columns: 110px 1fr auto; }
+    .pub-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--fg-muted);
+      line-height: 1.5;
+    }
+    .pub-num span {
+      font-family: var(--font-mono) !important;
+      font-size: 11px !important;
+      color: var(--fg-strong) !important;
+      font-style: normal !important;
+      letter-spacing: 0.08em !important;
+    }
+  `;
+  document.head.appendChild(styleOverride);
+
+  render();
+})();
+</script>
+
+</body>
+</html>
